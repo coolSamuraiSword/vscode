@@ -5,19 +5,24 @@
 
 .quick-input-widget {
 	position: absolute;
-	width: 600px;
+	width: 760px !important;
 	z-index: 2550;
-	left: 50%;
-	margin-left: -300px;
+	left: 50% !important;
+	margin-left: -380px !important;
+	top: 15% !important;
 	-webkit-app-region: no-drag;
-	border-radius: 6px;
+	border-radius: 12px !important;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+	backdrop-filter: blur(20px) !important;
+	background: rgba(14, 17, 22, 0.85) !important;
+	border: 1px solid rgba(255, 255, 255, 0.082) !important;
 }
 
 .quick-input-titlebar {
 	display: flex;
 	align-items: center;
-	border-top-right-radius: 5px;
-	border-top-left-radius: 5px;
+	border-top-right-radius: 12px !important;
+	border-top-left-radius: 12px !important;
 }
 
 .quick-input-left-action-bar {
@@ -43,7 +48,7 @@
 	flex: 1;
 }
 
-.quick-input-right-action-bar > .actions-container {
+.quick-input-right-action-bar>.actions-container {
 	justify-content: flex-end;
 }
 
@@ -140,7 +145,7 @@
 	overflow-wrap: break-word;
 }
 
-.quick-input-message > .codicon {
+.quick-input-message>.codicon {
 	margin: 0 0.2em;
 	vertical-align: text-bottom;
 }
@@ -159,7 +164,8 @@
 }
 
 .quick-input-widget.hidden-input .quick-input-list {
-	margin-top: 4px; /* reduce margins when input box hidden */
+	margin-top: 4px;
+	/* reduce margins when input box hidden */
 	padding-bottom: 4px;
 }
 
@@ -234,30 +240,33 @@
 .quick-input-widget .quick-input-list .quick-input-list-checkbox {
 	display: none;
 }
+
 .quick-input-widget.show-checkboxes .quick-input-list .quick-input-list-checkbox {
 	display: inline;
 }
 
-.quick-input-list .quick-input-list-rows > .quick-input-list-row {
+.quick-input-list .quick-input-list-rows>.quick-input-list-row {
 	display: flex;
 	align-items: center;
 }
 
-.quick-input-list .quick-input-list-rows > .quick-input-list-row .monaco-icon-label,
-.quick-input-list .quick-input-list-rows > .quick-input-list-row .monaco-icon-label .monaco-icon-label-container > .monaco-icon-name-container {
-	flex: 1; /* make sure the icon label grows within the row */
+.quick-input-list .quick-input-list-rows>.quick-input-list-row .monaco-icon-label,
+.quick-input-list .quick-input-list-rows>.quick-input-list-row .monaco-icon-label .monaco-icon-label-container>.monaco-icon-name-container {
+	flex: 1;
+	/* make sure the icon label grows within the row */
 }
 
-.quick-input-list .quick-input-list-rows > .quick-input-list-row .codicon[class*='codicon-'] {
+.quick-input-list .quick-input-list-rows>.quick-input-list-row .codicon[class*='codicon-'] {
 	vertical-align: text-bottom;
 }
 
-.quick-input-list .quick-input-list-rows .monaco-highlighted-label > span {
+.quick-input-list .quick-input-list-rows .monaco-highlighted-label>span {
 	opacity: 1;
 }
 
 .quick-input-list .quick-input-list-entry .quick-input-list-entry-keybinding {
-	margin-right: 8px; /* separate from the separator label or scrollbar if any */
+	margin-right: 8px;
+	/* separate from the separator label or scrollbar if any */
 }
 
 .quick-input-list .quick-input-list-label-meta {
@@ -280,7 +289,8 @@
 }
 
 .quick-input-list .quick-input-list-entry .quick-input-list-separator {
-	margin-right: 4px; /* separate from keybindings or actions */
+	margin-right: 4px;
+	/* separate from keybindings or actions */
 }
 
 .quick-input-list .quick-input-list-entry-action-bar {
@@ -307,7 +317,8 @@
 }
 
 .quick-input-list .quick-input-list-entry-action-bar {
-	margin-right: 4px; /* separate from scrollbar */
+	margin-right: 4px;
+	/* separate from scrollbar */
 }
 
 .quick-input-list .quick-input-list-entry .quick-input-list-entry-action-bar .action-label.always-visible,
@@ -323,6 +334,7 @@
 .quick-input-list .monaco-list-row.focused .quick-input-list-entry .quick-input-list-separator {
 	color: inherit
 }
+
 .quick-input-list .monaco-list-row.focused .monaco-keybinding-key {
 	background: none;
 }

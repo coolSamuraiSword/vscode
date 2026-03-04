@@ -612,6 +612,26 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
 			// Create the browser window
 			mark('code/willCreateCodeBrowserWindow');
+			
+			// --- MARKL INJECTED CONFIG ---
+			if (options) {
+				options.titleBarStyle = 'hiddenInset';
+				options.trafficLightPosition = { x: 12, y: 12 };
+				options.vibrancy = 'under-window';
+				options.backgroundColor = '#0E1116';
+			}
+			// -----------------------------
+
+			
+			// --- MARKL INJECTED CONFIG ---
+			if (options) {
+				options.titleBarStyle = 'hiddenInset';
+				options.trafficLightPosition = { x: 12, y: 12 };
+				options.vibrancy = 'under-window';
+				options.backgroundColor = '#0E1116';
+			}
+			// -----------------------------
+
 			this._win = new electron.BrowserWindow(options);
 			mark('code/didCreateCodeBrowserWindow');
 

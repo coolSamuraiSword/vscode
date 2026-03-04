@@ -124,8 +124,8 @@ class StatusbarPart extends Part implements IStatusbarEntryContainer {
 
 	readonly minimumWidth: number = 0;
 	readonly maximumWidth: number = Number.POSITIVE_INFINITY;
-	readonly minimumHeight: number = StatusbarPart.HEIGHT;
-	readonly maximumHeight: number = StatusbarPart.HEIGHT;
+	readonly minimumHeight: number = 0; // MARK L: Floating Status Bar
+	readonly maximumHeight: number = 0; // MARK L: Floating Status Bar
 
 	//#endregion
 

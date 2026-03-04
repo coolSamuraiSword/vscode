@@ -470,6 +470,35 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		this.title = append(this.centerContent, $('div.window-title'));
 		this.createTitle();
 
+		// --- MARKL CUSTOM TITLEBAR BUTTONS ---
+		const marklButtons = append(this.centerContent, $('div.markl-custom-buttons'));
+		marklButtons.style.display = 'flex';
+		marklButtons.style.alignItems = 'center';
+		marklButtons.style.gap = '8px';
+		marklButtons.style.marginLeft = '24px';
+		marklButtons.style.marginRight = '24px';
+
+		const createBtn = (text: string, bgColor: string, color: string, border: string) => {
+			const btn = append(marklButtons, $('div.markl-btn'));
+			btn.innerText = text;
+			btn.style.padding = '4px 12px';
+			btn.style.borderRadius = '12px';
+			btn.style.fontSize = '12px';
+			btn.style.fontWeight = '500';
+			btn.style.cursor = 'pointer';
+			btn.style.backgroundColor = bgColor;
+			btn.style.color = color;
+			btn.style.border = border;
+			btn.onmouseenter = () => btn.style.filter = 'brightness(1.2)';
+			btn.onmouseleave = () => btn.style.filter = 'none';
+			return btn;
+		};
+
+		createBtn('▶ Run Sim', '#4A90E220', '#4A90E2', '1px solid #4A90E240');
+		createBtn('🔨 Build', '#ffffff08', '#8B949E', '1px solid rgba(255,255,255,0.1)');
+		createBtn('✓ ROS2', '#3FB95020', '#3FB950', '1px solid #3FB95040');
+		// -------------------------------------
+
 		// Create Toolbar Actions
 		if (hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
 			this.actionToolBarElement = append(this.rightContent, $('div.action-toolbar-container'));
