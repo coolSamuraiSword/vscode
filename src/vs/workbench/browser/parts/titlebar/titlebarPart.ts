@@ -55,7 +55,7 @@ import { IView } from '../../../../base/browser/ui/grid/grid.js';
 import { createInstantHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
 import { IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
 import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { safeIntl } from '../../../../base/common/date.js';
 
 export interface ITitleVariable {
@@ -68,6 +68,17 @@ export interface ITitleProperties {
 	isAdmin?: boolean;
 	prefix?: string;
 }
+
+const MARKL_CROWN_SLOTS = ['connection', 'sim', 'workspace', 'runtime'] as const;
+type MarkLCrownSlot = typeof MARKL_CROWN_SLOTS[number];
+const MARKL_CROWN_CONTEXT_KEYS = new Set<string>(
+	MARKL_CROWN_SLOTS.flatMap(slot => [
+		`markl.crown.${slot}.label`,
+		`markl.crown.${slot}.tone`,
+		`markl.crown.${slot}.command`,
+		`markl.crown.${slot}.tooltip`,
+	])
+);
 
 export interface ITitlebarPart extends IDisposable {
 
@@ -253,6 +264,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 	protected windowControlsContainer: HTMLElement | undefined;
 	protected dragRegion: HTMLElement | undefined;
 	private title!: HTMLElement;
+	private marklCrown: HTMLElement | undefined;
 
 	private leftContent!: HTMLElement;
 	private centerContent!: HTMLElement;
@@ -278,6 +290,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
 	private readonly titleDisposables = this._register(new DisposableStore());
 	private titleBarStyle: TitlebarStyle = getTitleBarStyle(this.configurationService);
+	private readonly marklCrownItems = new Map<MarkLCrownSlot, HTMLButtonElement>();
 
 	private isInactive: boolean = false;
 	private readonly isAuxiliary: boolean;
@@ -303,7 +316,8 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		@IEditorGroupsService private readonly editorGroupService: IEditorGroupsService,
 		@IEditorService editorService: IEditorService,
 		@IMenuService private readonly menuService: IMenuService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService
+		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super(id, { hasTitle: false }, themeService, storageService, layoutService);
 
@@ -323,6 +337,11 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		this._register(this.hostService.onDidChangeActiveWindow(windowId => windowId === targetWindowId ? this.onFocus() : this.onBlur()));
 		this._register(this.configurationService.onDidChangeConfiguration(e => this.onConfigurationChanged(e)));
 		this._register(this.editorGroupService.onDidChangeEditorPartOptions(e => this.onEditorPartConfigurationChange(e)));
+		this._register(this.contextKeyService.onDidChangeContext(e => {
+			if (e.affectsSome(MARKL_CROWN_CONTEXT_KEYS)) {
+				this.updateMarkLCrown();
+			}
+		}));
 	}
 
 	private onBlur(): void {
@@ -470,34 +489,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		this.title = append(this.centerContent, $('div.window-title'));
 		this.createTitle();
 
-		// --- MARKL CUSTOM TITLEBAR BUTTONS ---
-		const marklButtons = append(this.centerContent, $('div.markl-custom-buttons'));
-		marklButtons.style.display = 'flex';
-		marklButtons.style.alignItems = 'center';
-		marklButtons.style.gap = '8px';
-		marklButtons.style.marginLeft = '24px';
-		marklButtons.style.marginRight = '24px';
-
-		const createBtn = (text: string, bgColor: string, color: string, border: string) => {
-			const btn = append(marklButtons, $('div.markl-btn'));
-			btn.innerText = text;
-			btn.style.padding = '4px 12px';
-			btn.style.borderRadius = '12px';
-			btn.style.fontSize = '12px';
-			btn.style.fontWeight = '500';
-			btn.style.cursor = 'pointer';
-			btn.style.backgroundColor = bgColor;
-			btn.style.color = color;
-			btn.style.border = border;
-			btn.onmouseenter = () => btn.style.filter = 'brightness(1.2)';
-			btn.onmouseleave = () => btn.style.filter = 'none';
-			return btn;
-		};
-
-		createBtn('▶ Run Sim', '#4A90E220', '#4A90E2', '1px solid #4A90E240');
-		createBtn('🔨 Build', '#ffffff08', '#8B949E', '1px solid rgba(255,255,255,0.1)');
-		createBtn('✓ ROS2', '#3FB95020', '#3FB950', '1px solid #3FB95040');
-		// -------------------------------------
+		// Mark L crown
+		if (!this.isAuxiliary) {
+			this.createMarkLCrown();
+		}
 
 		// Create Toolbar Actions
 		if (hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
@@ -591,6 +586,66 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 			reset(this.title, commandCenter.element);
 			this.titleDisposables.add(commandCenter);
 		}
+	}
+
+	private createMarkLCrown(): void {
+		this.marklCrown = append(this.centerContent, $('div.markl-crown'));
+
+		for (const slot of MARKL_CROWN_SLOTS) {
+			const item = append(this.marklCrown, $('button.markl-crown-item')) as HTMLButtonElement;
+			item.type = 'button';
+			item.dataset.slot = slot;
+			item.hidden = true;
+			this.marklCrownItems.set(slot, item);
+			this._register(addDisposableListener(item, EventType.CLICK, async event => {
+				event.preventDefault();
+				event.stopPropagation();
+
+				const command = item.dataset.command;
+				if (!command) {
+					return;
+				}
+
+				await this.commandService.executeCommand(command);
+			}));
+		}
+
+		this.updateMarkLCrown();
+	}
+
+	private updateMarkLCrown(): void {
+		if (!this.marklCrown) {
+			return;
+		}
+
+		let visibleItems = 0;
+		for (const slot of MARKL_CROWN_SLOTS) {
+			const item = this.marklCrownItems.get(slot);
+			if (!item) {
+				continue;
+			}
+
+			const label = this.contextKeyService.getContextKeyValue<string>(`markl.crown.${slot}.label`) ?? '';
+			const tone = this.contextKeyService.getContextKeyValue<string>(`markl.crown.${slot}.tone`) ?? 'default';
+			const command = this.contextKeyService.getContextKeyValue<string>(`markl.crown.${slot}.command`) ?? '';
+			const tooltip = this.contextKeyService.getContextKeyValue<string>(`markl.crown.${slot}.tooltip`) ?? label;
+			const visible = label.length > 0;
+
+			item.hidden = !visible;
+			if (!visible) {
+				continue;
+			}
+
+			item.textContent = label;
+			item.dataset.tone = tone;
+			item.dataset.command = command;
+			item.title = tooltip;
+			item.disabled = !command;
+			item.classList.toggle('enabled', Boolean(command));
+			visibleItems += 1;
+		}
+
+		this.marklCrown.classList.toggle('empty', visibleItems === 0);
 	}
 
 	private actionViewItemProvider(action: IAction, options: IBaseActionViewItemOptions): IActionViewItem | undefined {
@@ -890,8 +945,9 @@ export class MainBrowserTitlebarPart extends BrowserTitlebarPart {
 		@IEditorService editorService: IEditorService,
 		@IMenuService menuService: IMenuService,
 		@IKeybindingService keybindingService: IKeybindingService,
+		@ICommandService commandService: ICommandService,
 	) {
-		super(Parts.TITLEBAR_PART, mainWindow, 'main', contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, editorGroupService, editorService, menuService, keybindingService);
+		super(Parts.TITLEBAR_PART, mainWindow, 'main', contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, editorGroupService, editorService, menuService, keybindingService, commandService);
 	}
 }
 
@@ -923,9 +979,10 @@ export class AuxiliaryBrowserTitlebarPart extends BrowserTitlebarPart implements
 		@IEditorService editorService: IEditorService,
 		@IMenuService menuService: IMenuService,
 		@IKeybindingService keybindingService: IKeybindingService,
+		@ICommandService commandService: ICommandService,
 	) {
 		const id = AuxiliaryBrowserTitlebarPart.COUNTER++;
-		super(`workbench.parts.auxiliaryTitle.${id}`, getWindow(container), editorGroupsContainer, contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, editorGroupService, editorService, menuService, keybindingService);
+		super(`workbench.parts.auxiliaryTitle.${id}`, getWindow(container), editorGroupsContainer, contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, editorGroupService, editorService, menuService, keybindingService, commandService);
 	}
 
 	override get preventZoom(): boolean {
