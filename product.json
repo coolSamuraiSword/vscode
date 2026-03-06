@@ -31,13 +31,7 @@
     "nodejsRepository": "https://nodejs.org",
     "urlProtocol": "markl",
     "webviewContentExternalBaseUrlTemplate": "https://{{uuid}}.vscode-cdn.net/insider/ef65ac1ba57f57f2a3961bfe94aa20481caca4c6/out/vs/workbench/contrib/webview/browser/pre/",
-    "builtInExtensions": [
-        {
-            "name": "markl.markl-core",
-            "version": "0.3.0",
-            "path": "extensions/markl-core"
-        }
-    ],
+    "builtInExtensions": [],
     "win32AppId": "{{A4E2C0A0-1234-5678-9101-MARKL0000001}",
     "quality": "stable",
     "extensionsGallery": {
