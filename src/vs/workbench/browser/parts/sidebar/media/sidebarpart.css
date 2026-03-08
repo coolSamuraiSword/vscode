@@ -18,6 +18,7 @@
 
 .monaco-workbench .part.sidebar > .title {
 	background-color: var(--vscode-sideBarTitle-background);
+	display: none; /* MARK L: custom shell sidebar renders its own header */
 }
 
 .monaco-workbench .part.sidebar > .title > .title-label h2 {

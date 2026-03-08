@@ -94,3 +94,15 @@
 .monaco-workbench .auxiliarybar.pane-composite-part > .title.has-composite-bar > .title-actions .monaco-action-bar .action-item {
 	max-width: 150px;
 }
+
+/* MARK L polish */
+.monaco-workbench .part.auxiliarybar > .title {
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.008)),
+		rgba(10, 14, 20, 0.92);
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+}
+
+.monaco-workbench .part.auxiliarybar > .content {
+	background-color: #0b1017;
+}

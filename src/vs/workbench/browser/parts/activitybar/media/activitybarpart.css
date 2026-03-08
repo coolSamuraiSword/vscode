@@ -4,8 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 .monaco-workbench .part.activitybar {
-	width: 48px;
+	width: 52px;
 	height: 100%;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0)),
+		rgba(10, 14, 20, 0.94);
 }
 
 .monaco-workbench .activitybar.bordered::before {

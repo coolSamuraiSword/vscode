@@ -208,6 +208,52 @@
 	border-color: rgba(248, 81, 73, 0.3);
 }
 
+/* MARK L polish */
+.monaco-workbench .part.titlebar,
+.monaco-workbench .part.titlebar > .titlebar-container {
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008)),
+		rgba(10, 14, 20, 0.92);
+	box-shadow: inset 0 -1px 0 rgba(149, 170, 196, 0.12);
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-center > .window-title {
+	font-size: 12px;
+	letter-spacing: 0.01em;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-center > .markl-crown {
+	gap: 10px;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-center > .markl-crown > .markl-crown-item {
+	padding: 5px 12px;
+	border-color: rgba(149, 170, 196, 0.16);
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)),
+		rgba(255, 255, 255, 0.03);
+	backdrop-filter: blur(18px);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.03),
+		0 10px 24px rgba(0, 0, 0, 0.16);
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+	letter-spacing: 0.015em;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-center > .window-title > .command-center .action-item.command-center-center {
+	height: 28px;
+	border-radius: 10px;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)),
+		rgba(12, 17, 24, 0.84);
+	border-color: rgba(149, 170, 196, 0.14);
+	backdrop-filter: blur(18px);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.025),
+		0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
 .monaco-workbench.linux .part.titlebar > .titlebar-container > .titlebar-center > .window-title {
 	font-size: inherit;
 	/* see #55435 */

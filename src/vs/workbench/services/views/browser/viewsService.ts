@@ -35,6 +35,10 @@ import { ICommandActionTitle, ILocalizedString } from '../../../../platform/acti
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IViewsService } from '../common/viewsService.js';
 
+const MARKL_DEFAULT_CONTAINER_LOCATIONS = new Map<string, ViewContainerLocation>([
+	['workbench.view.extension.markl-robot', ViewContainerLocation.AuxiliaryBar],
+]);
+
 export class ViewsService extends Disposable implements IViewsService {
 
 	declare readonly _serviceBrand: undefined;
@@ -123,6 +127,12 @@ export class ViewsService extends Disposable implements IViewsService {
 	}
 
 	private onDidRegisterViewContainer(viewContainer: ViewContainer, viewContainerLocation: ViewContainerLocation): void {
+		const preferredLocation = MARKL_DEFAULT_CONTAINER_LOCATIONS.get(viewContainer.id);
+		if (preferredLocation !== undefined && preferredLocation !== viewContainerLocation) {
+			this.viewDescriptorService.moveViewContainerToLocation(viewContainer, preferredLocation, undefined, 'marklDefaultLocation');
+			return;
+		}
+
 		this.registerPaneComposite(viewContainer, viewContainerLocation);
 		const disposables = new DisposableStore();
 

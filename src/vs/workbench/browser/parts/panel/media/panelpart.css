@@ -98,3 +98,15 @@
 	display: inline-block;
 	transform: rotate(180deg);
 }
+
+/* MARK L polish */
+.monaco-workbench .part.panel > .title {
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.008)),
+		rgba(10, 14, 20, 0.92);
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+}
+
+.monaco-workbench .part.panel > .content {
+	background-color: #0b1017;
+}
