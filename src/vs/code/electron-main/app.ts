@@ -215,16 +215,25 @@ export class CodeApplication extends Disposable {
 			return details.resourceType === 'xhr' || isSafeFrame(details.frame);
 		};
 
-		const isAllowedVsCodeFileRequest = (details: Electron.OnBeforeRequestListenerDetails) => {
-			const frame = details.frame;
-			if (!frame || !this.windowsMainService) {
+		const isRequestFromMainWindow = (details: Electron.OnBeforeRequestListenerDetails): boolean => {
+			if (!this.windowsMainService) {
 				return false;
 			}
 
-			// Check to see if the request comes from one of the main windows (or shared process) and not from embedded content
-			const windows = BrowserWindow.getAllWindows();
-			for (const window of windows) {
-				if (frame.processId === window.webContents.mainFrame.processId) {
+			const frame = details.frame;
+			const requestWebContentsId = (details as Electron.OnBeforeRequestListenerDetails & { webContentsId?: number }).webContentsId;
+
+			for (const window of BrowserWindow.getAllWindows()) {
+				if (requestWebContentsId === window.webContents.id) {
+					return true;
+				}
+
+				if (!frame) {
+					continue;
+				}
+
+				const mainFrame = window.webContents.mainFrame;
+				if (frame === mainFrame || mainFrame.framesInSubtree.includes(frame)) {
 					return true;
 				}
 			}
@@ -232,26 +241,16 @@ export class CodeApplication extends Disposable {
 			return false;
 		};
 
+		const isAllowedVsCodeFileRequest = (details: Electron.OnBeforeRequestListenerDetails) => {
+			return isRequestFromMainWindow(details);
+		};
+
 		const isAllowedWebviewRequest = (uri: URI, details: Electron.OnBeforeRequestListenerDetails): boolean => {
 			if (uri.path !== '/index.html') {
 				return true; // Only restrict top level page of webviews: index.html
 			}
 
-			const frame = details.frame;
-			if (!frame || !this.windowsMainService) {
-				return false;
-			}
-
-			// Check to see if the request comes from one of the main editor windows.
-			for (const window of this.windowsMainService.getWindows()) {
-				if (window.win) {
-					if (frame.processId === window.win.webContents.mainFrame.processId) {
-						return true;
-					}
-				}
-			}
-
-			return false;
+			return isRequestFromMainWindow(details);
 		};
 
 		session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
